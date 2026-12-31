@@ -71,3 +71,19 @@ to the same LayoutSpec value.
 - metanorma-jis vertical sample, CHAM vertical sample, and the idml-gem CJK
   fixtures render correctly (glyph orientation + column progression).
 - Parity fixture vs the FOP-fork vertical output.
+
+
+## SOTA 2027 — OpenType/CJK depth acceptance
+
+`Typography::VerticalForms` applies `vrt2` before `vert`, `locl` language forms
+(zh-Hant/ja/zh-Hans), IVS cluster preservation and language-aware upright
+forms. Spacing handles Han-Latin quarter-em gaps; punctuation modules implement
+normal/strict compression, squeezing, hanging and line-end compression; Ruby
+handles group ruby, line-break splitting, pinyin and zhuyin/bopomofo tone
+marks and horizontal/vertical beside placement; Emphasis provides dot/circle/
+sesame marks, 句讀 reading marks and straight/wavy 專名號/書名號 side-lines;
+VerticalBidi groups upright Han/Kana/Hangul versus rotated Latin/RTL runs.
+`Typography::VerticalMetrics` models `vmtx`/`vhea`/`VORG`;
+`Typography::PageNumbers` formats Chinese/Roman numerals and leaf-centre
+furniture. Missing glyphs emit typed `ARO-RENDERER-001` diagnostics.
+Tracked: arrolio/arrolio-ruby#260.

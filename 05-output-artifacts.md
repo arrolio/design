@@ -35,3 +35,18 @@ Written by `claricle-pdf` from the PPS + PSM:
 - Same Content + LayoutSpec → byte-identical PDF and identical `layout.json`.
 - `layout.json` is the golden format for the layout test suite.
 - Every diagnostic has a stable code; no silent loss.
+
+
+## SOTA 2027 — provenance / content credentials
+
+Rendered PDFs can carry an opt-in deterministic C2PA-style content credential
+manifest (`arrolio-provenance.json`, associated file `/AF` relationship
+`/Data`). The manifest carries generator/issuer, explicit timestamp, actions,
+assertions (`c2pa.actions`, `c2pa.hash.data`, `arrolio.ingredients` with
+SHA-256 of Content, LayoutSpec and PSM), claims, manifest id and an OpenSSL
+signature (RSA PKCS#1 deterministic, EC ES256, EdDSA). Verification API:
+`Arrolio::Provenance.verify` / `verify!` / `extract_manifest`; CLI:
+`arrolio-provenance verify|extract`. Missing/malformed manifests raise typed
+`ProvenanceError`; signature or PDF asset hash mismatches yield an invalid
+result. Provenance works with PDF/UA-2, WTPDF and PDF/A-4f claims.
+Tracked: arrolio/arrolio-ruby#263.

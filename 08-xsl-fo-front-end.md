@@ -51,3 +51,17 @@ fo:root
   is mapped or diagnosed.
 - The OIML r060/1 document via FO input == current path (28 pages, ≥68.92% now
   → 100% after parity work).
+
+
+## SOTA 2027 — XSL-FO 1.1 acceptance
+
+Page-sequence masters (first/odd/even alternatives, repeatable references),
+`force-page-count`, `fox:start-on`; markers/`retrieve-marker`; running static
+content; `page-number-citation-last`; leaders with use-content; floats and
+multi-column blocks; tables with repeated headers/footers, spans, borders and
+cell alignment; ordered/bullet/definition lists; footnotes/endnotes; external
+graphics and inline SVG; basic-link internal/external; full style property
+set including relative font sizes, padding, indentation, widows/orphans,
+hyphenate, borders/background, writing-mode/orientation. Vendor `fox:`/`axf:`
+and unsupported properties remain typed `ARO-FO-*` diagnostics.
+Tracked: arrolio/arrolio-ruby#258.

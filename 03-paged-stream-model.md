@@ -89,3 +89,20 @@ Diagnostic { code, severity, message, source? }
 3. Every Box belongs to exactly one Region; every Region to one Page.
 4. Every Stream fragment maps to a Region; ranges are contiguous per stream.
 5. Structure and anchors reference boxes by id only.
+
+
+## SOTA 2027 — parity and cross-runtime golden protocol
+
+`Harness::Parity` separates raw similarity from policy-reconciled
+reference-valid similarity; artifact rules (`token_reorder`, `source_coverage`,
+`stale_reference`) reconcile a page only with passing evidence, and page 28 of
+the OIML r060/1 reference is explicitly documented as a stale truncated
+bibliography slice (12 source entries vs 6 reference entries). `Gate` enforces
+the raw baseline (91.91%) and 100% reference-valid target;
+`Harness::Parity::VisualBudget` wraps `Harness::PixelDiff` for cover/overall
+pixel budgets. `CrossRuntime` defines normal, vertical/RTL, cover-image, CHAM
+and IDML fixtures with canonical PSM/PPS/PDF artifacts and SHA-256 golden
+manifest for Ruby/Rust/Python/TS WASM differential tests;
+`Benchmark100` provides a deterministic 100-page layout+PDF rig with timing,
+peak RSS and regression budgets.
+Tracked: arrolio/arrolio-ruby#264 and #265.
