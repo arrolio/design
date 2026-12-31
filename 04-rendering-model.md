@@ -78,3 +78,20 @@ writers.
 2. No PPS op has an unresolved length or an implicit break.
 3. Every marked-content op refers to a `StructNode` id from the PSM.
 4. The PDF writer never invents semantics; it lowers what the PPS gives.
+
+
+## SOTA 2027 — accessibility, conformance and contrast audit
+
+Structure tree containers: `Table`/`TR`/`TBody`/`THead`/`TFoot` with
+`TH`/`TD`, `Scope` and `Headers`; `L`/`LI`/`Lbl`; `Caption`, `Figure` with
+`Alt`, `FNote` (FENote), `Formula` with `ActualText`, `Form` widgets with
+`TU`/OBJR. PDF/UA-2, WTPDF 1.0 Reuse/Accessibility and PDF/A-4 (4/4f/4e)
+profiles validate structure roles/namespaces, headings, tables, formula
+ActualText, form labels and link structure parents; catalog `/Lang`,
+`/MarkInfo`, `/ViewerPreferences`, `/Tabs /S`, `/PageLabels` are emitted.
+`Arrolio::Conformance::ContrastAudit` implements WCAG 2.2 1.4.3 over
+Output::Page text/annotations and rendered PDF fill colours with large-text
+thresholds and a typed report separating machine checks from manual /
+screen-reader checks. `Conformance::VerificationGate` and
+`scripts/verify_conformance.rb` form the CI verification gate.
+Tracked: arrolio/arrolio-ruby#262.

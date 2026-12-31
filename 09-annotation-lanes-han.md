@@ -75,3 +75,20 @@ PlacedAnnotation { annotation, kind, layer, anchor, lane, rect }   # PSM (03)
 - Every CHAM kind is expressible as a LaneSpec entry (data), no engine edit.
 - metanorma-jis vertical ruby and the CHAM commentary samples render correctly
   in both orientations; the layout.json shows lane geometry.
+
+
+## SOTA 2027 — CHAM JSON adapter and corpus
+
+`Frontend::Cham.parse_json` / `compile_json` adapt `arrolio.content` JSON into
+Content::Document with the complete target union (`char_range`, `marker`,
+`node_ref` title/full, `verse_range`, `text_quote`), inline marker stripping
+with duplicate/unmatched diagnostics, hierarchy (部·卷·篇·章·節·段·句),
+scholar annotation layers with contributor validation, multi-part documents,
+inline spans/links/xrefs/note_ref/ruby sugar, lists, tables, figures, formulas,
+notes, examples and definitions. Typed `ARO-CONTENT-*` diagnostics cover
+malformed input, unresolved/out-of-range targets, ambiguous quotes, missing
+resources and empty bodies. Text syntax also accepts `@[text]` and `@N[text]`
+quote targets. Hanology corpus fixtures (靜夜思, 老子·第一章, 鹽鐵論·本議)
+validate against schemas and pass horizontal/vertical PSM + OCG rendering
+with performance and determinism budgets.
+Tracked: arrolio/arrolio-ruby#261.

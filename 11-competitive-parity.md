@@ -3,6 +3,58 @@
 What "fully beat" means, row by row. Claims about FOP/AH/Vivliostyle verified
 from their docs (2026-12); InDesign from the IDML spec + the `idml` gem.
 
+## 2027 SOTA evidence refresh (dated 2026-12-31)
+
+- **Typst 0.13+**: incremental Rust layout, PDF by default; still no
+  PDF/UA-2/PDF-A-4/WTPDF conformance, no CHAM/Han annotation lanes, no
+  deterministic cross-runtime golden contract, no IDML codec. Source:
+  https://typst.app/docs/ and https://github.com/typst/typst
+- **Prince 16 / PrinceXML**: commercial CSS Paged Media leader; strong
+  CSS print and PDF/UA support, closed engine, no open PSM/layout schema,
+  no vertical Han annotation lanes or CHAM corpus, no cross-runtime
+  byte-identical golden corpus. Source: https://www.princexml.com/doc/
+- **WeasyPrint 65+**: open CSS Paged Media in Python; PDF/A and PDF/UA
+  support via profiles; no PDF 2.0 SSN structure tree parity, no FO 1.1
+  front end, no IDML codec, no CHAM/vertical CJK lane model. Source:
+  https://doc.courtbouillon.org/weasyprint/stable/
+- **Paged.js / Vivliostyle**: browser-based CSS Paged Media and CSS GCPM;
+  Vivliostyle has strong vertical writing but output is browser-rendered
+  and has no open PSM/PPS model, no FO/IDML codecs, no C2PA provenance.
+  Sources: https://pagedjs.org/ and https://vivliostyle.org/
+- **Antenna House Formatter V7.5**: continued XSL-FO/CSS quality bar
+  (vertical writing, ruby, UAX #50), closed and no open model or
+  reproducible cross-runtime golden corpus. Source:
+  https://www.antenna.co.jp/AHF/english/
+- **Apache FOP 2.10+ / metanorma fork**: PDF 2.0 header and XSL-FO 1.1
+  parity reference; no CSS Paged Media evaluator, no PDF/UA-2 SSN/Formula/
+  FENote tagging, no provenance. Source: https://xmlgraphics.apache.org/fop/
+- **iText 9 / pdfHTML**: commercial PDF/UA-2, PDF/A-4, C2PA and CSS
+  rendering; closed, Java-first, no declarative LayoutSpec/PSM split and
+  no Han annotation lanes. Source: https://itextpdf.com/products
+- **Chromium print (Chrome 130+)**: tagged PDF and CSS print; layout is
+  browser-internal and not a deterministic open PSM contract, no FO/IDML
+  or Han lanes. Source: https://developer.chrome.com/docs/devtools/
+- **LaTeX (TeX Live 2026) / LuaTeX**: typographic quality and
+  reproducibility bar; no XSL-FO/CSS Paged Media evaluator, no PDF/UA-2
+  structure tree or WTPDF/PDF-A-4 claims, no cross-runtime golden corpus.
+  Source: https://www.latex-project.org/
+
+## 2027 scorecard (Ruby 0.1.39 wave)
+
+| Capability | Ours (2026-12-31) | Evidence |
+|---|---|---|
+| Open PSM/PPS/Content/LayoutSpec schemas | yes | schemas/*.schema.json, model language |
+| Deterministic bytes / cross-runtime golden corpus | yes | scripts/cross_runtime_goldens.rb; 5-case corpus; SHA-256 manifest |
+| 100-page layout+PDF performance gate | yes | Harness::Benchmark100, scripts/benchmark_100.rb |
+| PDF/UA-2 + WTPDF 1.0 + PDF/A-4 (4/4f/4e) | yes | Conformance::VerificationGate + Validator profiles |
+| WCAG 2.2 1.4.3 contrast audit | yes | Conformance::ContrastAudit (machine/manual report) |
+| C2PA-style provenance | yes | Provenance::Manifest + verify CLI; PDF `/AF` manifest |
+| CSS Paged Media / XSL-FO 1.1 front ends | yes | Frontend::Css and Frontend::Fo compilers |
+| IDML codec round-trip | yes | Frontend::Idml import/export + specs |
+| CHAM JSON + Hanology corpus | yes | Frontend::Cham::Json; 靜夜思/老子/鹽鐵論 fixture gate |
+| OpenType/CJK vertical typography | yes | Typography modules + VRT2/VERT/VORG/vmtx + vertical flowable |
+| OIML parity gate | 91.91% raw / 100% reference-valid | flavors/oiml/parity_policy.yml + Harness::Parity::Gate |
+
 | Area | Apache FOP (+ metanorma fork) | Antenna House V7.5 | Vivliostyle | InDesign (IDML) | Ours (target) |
 |---|---|---|---|---|---|
 | model | Java area tree, internal | closed | DOM snapshot | IDML object model (XML) | **PSM, typed, serializable** |

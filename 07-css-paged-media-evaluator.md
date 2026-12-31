@@ -62,3 +62,17 @@ LayoutSpec (02) ──▶ engine ──▶ PSM (03)
 fixtures. Acceptance: a CSS sample lays out to the same page geometry as the
 equivalent LayoutSpec; coverage matrix vs Vivliostyle's feature list; no silent
 fallback.
+
+
+## SOTA 2027 — full evaluator acceptance
+
+Cascade/computed values (specificity/order/`!important`, inheritance,
+global keywords, custom properties `--*`/`var()`, `calc()`, hex/rgb/hsl/named
+colours); `@page` `:first/:left/:right/:blank/:nth()` and named+pseudo
+combinations with page columns; all six top/bottom margin boxes with
+`string()`, `element()`, `counter(page)`, `counter(pages)`, `string-set`;
+generated content counters/bookmarks/`target-counter`/`target-text`/`leader`;
+floats/footnotes; logical properties; `writing-mode`/orientation/ruby/
+emphasis; full `@font-face` manifest; `@supports` and `@media print`;
+typed `ARO-CSS-*` diagnostics for unsupported constructs.
+Tracked: arrolio/arrolio-ruby#257.

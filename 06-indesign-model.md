@@ -96,3 +96,19 @@ anchored objects/footnotes in cells.
 **Beat**: open model + typed PSM + declarative LayoutSpec (IDML has neither),
 XSL-FO/CSS front ends, PDF 2.0 + PDF/A-4 + PDF/UA-2, and an IDML codec
 (import/export through Content + LayoutSpec + PSM) via loom.
+
+
+## SOTA 2027 — IDML codec breadth
+
+Import covers master spreads, sections, conditions, layers/conditions, Graphic
+resources (swatches/gradients), ObjectStyle/TableStyle/CellStyle catalogs,
+full paragraph/character typography (tracking, capitalization, strike-through,
+stroke colour, weight/style), page items (Rectangle/Oval/Polygon/GraphicLine/
+Group/Image/TextFrame/TextPath) with path geometry, transforms, fills/strokes,
+linked images and text-wrap preferences, tables with spans/header rows/cell
+styles, footnotes, anchored images, hyperlinks, bookmarks, cross-references,
+XML backing story and annotations. Export is deterministic, fixed timestamps
+and entry order, and round-trips Content::Document (sections, paragraphs,
+character spans, tables, images, footnotes, annotations, layers) and
+LayoutSpec. Unsupported/malformed input emits typed `ARO-IDML-*` diagnostics.
+Tracked: arrolio/arrolio-ruby#259.
