@@ -53,61 +53,73 @@ Input stream (`FlowEvent`):
 
 | Kind | Purpose |
 |---|---|
-| `flow.document_start` | Document id, language, default direction, layout spec reference/version. |
-| `flow.style_def` | Named style/rule definition (paragraph, character, table, cell, page, area). Idempotent per name. |
-| `flow.story_start` / `flow.story_end` | Begin/end of an authored story (frame threading identity, `story_id`). |
-| `flow.text_run` | Styled inline text run (`text`, style ref, inline boxes/marks, source range). |
-| `flow.inline_break` | Explicit line break or forced column/page/region break. |
-| `flow.note_ref` | Footnote/endnote reference with anchor id and note body stream id. |
-| `flow.float_ref` | Float/figure/table reference with anchor id; body may follow. |
-| `flow.anchor` | Deferred anchor (link target, cross-reference, TOC entry, structure marker). |
-| `flow.marker` | Named running-content marker (headers, footers, string-set). |
-| `flow.page_break` | Forced page/column/region break with optional page master. |
-| `flow.document_end` | End of input; triggers finalization of remaining deferred work. |
+| `flow.document_start` | Document metadata overlaid on the layout rules metadata (title, author, lang, …). Must be the first event. |
+| `flow.style_def` | Named style override (`attrs` in flavor `layout_spec.yml` style keys). |
+| `flow.paragraph_start` / `flow.paragraph_end` | Block paragraph boundaries with optional style id and anchor id. |
+| `flow.text_run` | Styled inline text run (`text`, optional character style id). |
+| `flow.inline_break` | Explicit line break (`line`) or forced page break (`page`). |
+| `flow.heading` | Block heading (`level`, `title`, optional `number`, `id`, `style`) recorded for outlines/TOC/anchors. |
+| `flow.note_ref` | Footnote reference and body (`id`, `marker`, `body`); registered as deferred footnote. |
+| `flow.marker` | Running-element marker (`name`, `text`, style): `position: running(name)`. |
+| `flow.anchor` | Deferred anchor id for the next block (link target, cross-reference, TOC entry). |
+| `flow.link` | Deferred link (`id`, `target` anchor id, optional `source` anchor id). |
+| `flow.page_break` | Forced page break with optional named page master for following content. |
+| `flow.document_end` | End of input; triggers layout, deferred resolution and sink finalization. |
 
 Output stream (`PageEvent` / `PageArtifact`):
 
 | Kind | Purpose |
 |---|---|
-| `page.start` | Page index (1-based), page master id, media/crop/bleed boxes, rotation, writing mode. |
-| `page.box` | Placed box/line/run/glyph-level content for a region (coordinates final). |
-| `page.deferred` | Deferred resolution still pending at this point: anchors, links, TOC entries, page totals, outlines, footnotes, floats. |
-| `page.footnote` | Resolved footnote body content placed in a page region. |
-| `page.end` | Page complete; carries `page_artifact` id/hash for downstream sinks. |
-| `artifact.page` | Immutable page artifact boundary (bytes or canonical PPS page JSON) handed to `PdfSink`. |
-| `stream.end` | Finalization summary: total pages, diagnostics, final hashes. |
+| `page.start` | Page index (1-based), page master id, media width/height. |
+| `page.box` | One placed PSM box (`page`, `region`, `item`) with final coordinates. |
+| `page.deferred` | Deferred items still pending when the page was emitted (forward anchors, links, TOC/outline targets, page totals, footnotes). |
+| `page.footnote` | Resolved footnote annotation on its page (`page`, `id`, `anchor`, `rect`). |
+| `page.end` | Page complete; carries the page artifact digest and dimensions. |
+| `artifact.page` | Immutable `PageArtifact` (PPS page, geometry, SHA-256 digest) handed to `PdfSink`. |
+| `page.deferred_resolved` | All deferred items after the final page with their resolved page/value. |
+| `stream.end` | Finalization summary: total pages, diagnostics count, PDF SHA-256 digest. |
 
-Deferred items are keyed by stable ids; a `page.deferred` item is resolved
-exactly once by a subsequent event or fails with a typed error at
-`stream.end` (never a silent drop). Two-pass totals (page counts, cross
-references) are emitted as resolved events before `stream.end`.
+Deferred items are keyed by stable ids (`anchor`, `link`, `toc`, `outline`,
+`page_total`, `footnote`); every registered anchor/link/footnote/TOC/outline
+must resolve or the stream fails with a typed `ModelError::Stream` error at
+`document_end` (never a silent drop). Page totals resolve to the final page
+count; forward links carry their source page so they appear pending only on
+that page.
 
 ### 1.3 `PdfSink` and `PageStore`
 
-- `PdfSink` is the only boundary to PDF bytes; in production it is backed by
-  eikogram-pdf (via arrolio-rs). The layout core never writes PDF bytes.
-- `PageStore` holds emitted `PageArtifact`s until sink emission:
-  - file spool (streaming, bounded memory),
-  - memory store (tests and small documents),
-  - wasm spool (bounded in-memory/file fallback for `wasm` builds).
-- Sink contract: `open(document_meta) -> begin_page(page_meta) ->
-  append_content(ops) -> end_page(page_artifact) -> finalize() -> bytes`.
-  `finalize` is the only call that may emit the final PDF for non-streaming
-  sinks; streaming sinks may flush incrementally as long as output is
-  byte-identical for identical inputs.
-- Backpressure: `append_content` returns `WouldBlock` when bounded buffers are
-  full; the composer resumes without reordering or dropping events.
+- `PdfSink` is the only boundary to PDF bytes; in production it is
+  `EikogramPdfSink` backed by the eikogram-pdf document renderer (fonts,
+  conformance profiles, outlines, diagnostics). The layout core never writes
+  PDF bytes itself.
+- `PageStore` holds emitted `PageArtifact`s (PPS page, geometry, canonical
+  SHA-256 digest) until sink finalization:
+  - `memory` (typed structs, tests and small documents),
+  - `wasm` (canonical JSON bytes in memory for builds without a filesystem),
+  - `file` (one canonical JSON file per page in a private temp directory
+    owned and cleaned up by the store).
+- Sink contract: `begin(doc) -> begin_page(page, w, h) ->
+  append_content(artifact) -> end_page(artifact) -> finalize(doc) -> bytes`.
+  Page numbers are strictly sequential from 1; `finalize` returns the PDF
+  bytes and renderer diagnostics. Optional provenance binds the PDF SHA-256
+  digest into a C2PA-style manifest.
+- Backpressure: sinks process artifacts synchronously; bounded stores and
+  explicit limits reject excess pages/events with typed errors without
+  reordering or dropping events.
 
 ### 1.4 Bounded-buffer and determinism rules
 
-- Bounded lookahead and continuation queues with explicit limits:
-  open stories/frames, deferred anchors/links/notes/floats, unresolved
-  cross-references, and sink buffers. Exceeding a limit is a typed error
-  (`LayoutLimitExceeded`), never unbounded memory growth.
-- Batch (`layout(content, spec)`) and streaming (`StreamLayout` fed in any
-  chunking of the same event sequence) must produce identical `PageEvent`
-  sequences and identical bytes. Chunk boundaries inside a JSON line or in
-  the middle of a UTF-8 code point must not change output.
+- Explicit limits are enforced with typed errors:
+  - `ModelError::Stream` for protocol/state errors (version mismatch, sequence
+    gap, unknown event kind, duplicate/missing block transitions, unresolved
+    deferred items);
+  - `ModelError::StreamLimit` for event count, flowable count, deferred item
+    count, JSON-line size and page-store page limits.
+- Batch (pushing every event directly) and streaming (`push_bytes` fed in any
+  chunking of the same JSON Lines byte sequence) produce identical
+  `PageEvent` sequences, artifacts, PSM/PPS and PDF bytes. Chunk boundaries
+  inside a JSON line or in the middle of a UTF-8 code point do not change
+  output.
 - Deterministic ids: derived from document id + stable source path/counter;
   no randomness, wall-clock time, pointer addresses, or hash-map iteration
   order.
@@ -201,10 +213,10 @@ existing Arrolio Ruby features. Source of truth for FOP work is
 | FOP fork commit / PR | Capability | Arrolio target | Status |
 |---|---|---|---|
 | `7d3c1094b` (PRs #1/#62/#81) | Vertical writing: `Characters`, `WordArea`/`TextArea`, glyph mapping/substitution/positioning, vertical script processors, layout managers, `IFRenderer` | PSM writing mode (`tb_rl`/`tb_lr`/`rl_tb`), vertical glyph advances/orientations, ruby/kenten/warichu/mojikumi/shatai | Port tracked in arrolio-rs#190; existing Ruby vertical specs are regression baseline |
-| `f7c5e66da` (PRs #9/#35/#78) | Japanese page numbers (`JapaneseToNumbers`, `NumberConverter`) | `numerals`/page-number citation formatter with language-tagged numerals | Port tracked in arrolio-rs#190 |
+| `f7c5e66da` (PRs #9/#35/#78) | Japanese page numbers (`JapaneseToNumbers`, `NumberConverter`) | `numerals::japanese_numeral`, `PageNumberFormat`/`format_page_number`, page-sequence `format` + `initial-page-number` | Ported (`arrolio-rs#190`); fixture parity `一 二 二十 二十一` verified |
 | `1958ca013` (PRs #40/#42) | Rotated Japanese page numbers (`ResolvedPageNumber`/`UnresolvedPageNumber`, page-number citation) | PPS page-number runs with vertical/rotated orientation and deferred resolution | Port tracked in arrolio-rs#190; test `19feafc01` (`PDFVert.fo`, `PDFVertTestCase`) |
 | `f64cff9c7` / `faaf0b905` (PR #99) | Missing glyph / `GlyphSubstitutionTable` fix (#98) | Font glyph substitution + missing-glyph fallback diagnostics (`ARO-RENDERER-001` family) | Port tracked in arrolio-rs#190 |
-| fixtures | `vertical_writing.fo`, `PDFVert.fo`, `page-number_japanese_issue7.xml` | Committed fixture corpus + derived goldens (`arrolio-rs#190`, harness `arrolio-ruby#279`) | Pending |
+| fixtures | `vertical_writing.fo`, `PDFVert.fo`, `page-number_japanese_issue7.xml` | Committed fixture corpus + derived goldens (`arrolio-rs#190`, harness `arrolio-ruby#279`) | Fixtures committed with origin README; Japanese page-number parity test green, other fixtures compile with typed diagnostics |
 
 DesignCraft `crates/compose` CJK modules (`ruby`, `kenten`, `warichu`,
 `mojikumi`, `shatai`, `grid`) port under `arrolio-rs#188`; shaping uses
@@ -224,17 +236,24 @@ matrix row.
 |---|---|---|
 | `fox` | FOP extension namespace (`http://xmlgraphics.apache.org/fop/extensions`) + Metanorma fork additions | `fox:alt-text`, `fox:placement`, `fox:shrink-to-fit`, vertical/CJK additions in the fork |
 | `pdf` | FOP PDF extensions (`http://xmlgraphics.apache.org/fop/extensions/pdf`) | `pdf:catalog`, `pdf:embedded-file`, `pdf:Keywords` and related metadata/attachment output options |
-| `axf` | `http://www.antennahouse.com/names/XSL/Extensions` (external Antenna House Formatter) | Priority vertical/CJK page-number, keep/break, columns, leaders, footnotes, PDF options; full matrix published under arrolio-rs#191 / docs#4 |
+| `axf` | `http://www.antennahouse.com/names/XSL/Extensions` (external Antenna House Formatter) | Published matrix: `docs/axf-compatibility.md` + `arrolio::axf` catalog (`data/axf-extensions.json`, 186 extensions) — mapped/preserved/unsupported with rationale |
 
 ### 4.2 Mapping and diagnostics
 
 - Extensions are parsed by the FO front end into typed model fields (layout
   controls) or output options (catalog/metadata/attachments), mapped through
   the same registry as core FO constructs; no flavor code in core.
-- Recognized but unimplemented extension → explicit typed diagnostic with
-  namespace, local name and source path. Unknown/unsupported extension →
-  `ARO-FO-003` (vendor extension has no mapped construct) or the more specific
-  AXF code added to the registry; never silently dropped.
+- AXF statuses (catalog `arrolio.axf-compat`):
+  - **mapped** — applied to an active model field (`axf:text-orientation` →
+    `TextStyle.text_orientation`, `axf:text-combine-horizontal` →
+    `text_combine_upright`, `axf:text-autospace` → `text_autospace`,
+    `axf:kerning-mode` → `font_kerning`);
+  - **preserved** — stored losslessly as typed `axf_*` extras on
+    `Style.extra` (vertical/CJK typography, pagination/flow) or
+    `LayoutSpec.generated.extra["axf_page_sequence"]` (page numbering);
+  - **unsupported** — recognized but not representable; emits a typed
+    `ARO-FO-003` diagnostic naming the extension, category and rationale.
+    Unknown `axf:*` names also emit `ARO-FO-003`; never silently dropped.
 - Transform-scoped extension functions/instructions (`xalan:nodeset`,
   Java helpers such as `replaceAll`/`matches`/character case/`Variables.getVariable`
   for OIML/EVS/ELF/WMO/IALA) are registered with leptris per transform and
