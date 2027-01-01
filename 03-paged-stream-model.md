@@ -91,7 +91,7 @@ Diagnostic { code, severity, message, source? }
 5. Structure and anchors reference boxes by id only.
 
 
-## SOTA 2027 — parity and cross-runtime golden protocol
+## 2027 — parity and cross-runtime golden protocol
 
 `Harness::Parity` separates raw similarity from policy-reconciled
 reference-valid similarity; artifact rules (`token_reorder`, `source_coverage`,

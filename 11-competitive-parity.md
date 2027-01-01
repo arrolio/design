@@ -3,7 +3,7 @@
 What "fully beat" means, row by row. Claims about FOP/AH/Vivliostyle verified
 from their docs (2026-12); InDesign from the IDML spec + the `idml` gem.
 
-## 2027 SOTA evidence refresh (dated 2026-12-31)
+## 2027 evidence refresh (dated 2026-12-31)
 
 - **Typst 0.13+**: incremental Rust layout, PDF by default; still no
   PDF/UA-2/PDF-A-4/WTPDF conformance, no CHAM/Han annotation lanes, no

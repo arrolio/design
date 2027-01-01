@@ -73,7 +73,7 @@ to the same LayoutSpec value.
 - Parity fixture vs the FOP-fork vertical output.
 
 
-## SOTA 2027 — OpenType/CJK depth acceptance
+## 2027 — OpenType/CJK depth acceptance
 
 `Typography::VerticalForms` applies `vrt2` before `vert`, `locl` language forms
 (zh-Hant/ja/zh-Hans), IVS cluster preservation and language-aware upright

@@ -1,4 +1,4 @@
-# SOTA 2027 report — Arrolio
+# 2027 report — Arrolio
 
 Date: 2026-12-31. Status: Ruby 0.1.39 wave implemented; sibling packages align
 on the same model/corpus.

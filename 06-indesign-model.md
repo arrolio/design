@@ -98,7 +98,7 @@ XSL-FO/CSS front ends, PDF 2.0 + PDF/A-4 + PDF/UA-2, and an IDML codec
 (import/export through Content + LayoutSpec + PSM) via loom.
 
 
-## SOTA 2027 — IDML codec breadth
+## 2027 — IDML codec breadth
 
 Import covers master spreads, sections, conditions, layers/conditions, Graphic
 resources (swatches/gradients), ObjectStyle/TableStyle/CellStyle catalogs,
