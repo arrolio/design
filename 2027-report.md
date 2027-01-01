@@ -44,3 +44,17 @@ not a closed renderer.
   (https://github.com/arrolio/arrolio-ruby/issues).
 - Rust: #179; Python: #17; TypeScript: #15; Loom: #2; Design: #49;
   Docs: #1; Website: #20.
+
+## Wave 2 architecture (2027-01-01)
+
+- [15-wave2-stack-architecture.md](15-wave2-stack-architecture.md) — stack
+  ownership/RACI, dependency direction, MSRV 1.95, omnizip/moxml-only rules,
+  Java FOP/Saxon migration (design#52).
+- [16-wave2-stream-frame-extensions.md](16-wave2-stream-frame-extensions.md)
+  — FlowEvent/PageEvent/PdfSink protocol, frame/story model, IDML mapping,
+  vertical/CJK matrix and fox/pdf/axf extension contract (design#53).
+- Wave-2 issues: arrolio-rs#185–#198, arrolio-ruby#278–#279, arrolio-py#21,
+  arrolio-ts#19, loom#5, design#52–#53, docs#4, arrolio.github.io#24,
+  eikogram-pdf#52, eikogram-pdf-ruby#215, fontist#706, fontisan-rs#81,
+  fontisan#576, leptris#2691–#2693, moxml-rs#111, moxml-ruby#1006, moxml-py#31,
+  moxml-ts#81, omnizip-rs#1070, mn2pdf#503.

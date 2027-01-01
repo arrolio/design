@@ -32,6 +32,8 @@ Content ──▶ LayoutSpec ──▶ Paged Stream Model ──▶ Page Present
 | 12 | [12-roadmap.md](12-roadmap.md) | Delivery | milestones and acceptance gates |
 | 13 | [13-audit-hanology-tc.md](13-audit-hanology-tc.md) | Audit | 5-pass audit vs Traditional Chinese / hanology (CHAM); eikogram gap issues |
 | 14 | [14-magazine-academic-article-layouts.md](14-magazine-academic-article-layouts.md) | Publication | magazine/academic article layouts (OIML Bulletin) + configurable hierarchy |
+| 15 | [15-wave2-stack-architecture.md](15-wave2-stack-architecture.md) | Wave 2 | stack ownership (RACI), dependency direction, MSRV 1.95, omnizip/moxml-only rules, Java FOP/Saxon migration |
+| 16 | [16-wave2-stream-frame-extensions.md](16-wave2-stream-frame-extensions.md) | Wave 2 | FlowEvent/PageEvent/PdfSink protocol, frame/story model, IDML mapping, vertical/CJK matrix, fox/pdf/axf extensions |
 
 ## The one rule
 
