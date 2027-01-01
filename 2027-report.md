@@ -53,6 +53,9 @@ not a closed renderer.
 - [16-wave2-stream-frame-extensions.md](16-wave2-stream-frame-extensions.md)
   — FlowEvent/PageEvent/PdfSink protocol, frame/story model, IDML mapping,
   vertical/CJK matrix and fox/pdf/axf extension contract (design#53).
+- [17-competitive-audit-designcraft.md](17-competitive-audit-designcraft.md) —
+  DesignCraft audit (v0.23.0 snapshot): measured strengths, where the stack
+  leads, wave-2 gap plan and claim qualification.
 - Wave-2 issues: arrolio-rs#185–#198, arrolio-ruby#278–#279, arrolio-py#21,
   arrolio-ts#19, loom#5, design#52–#53, docs#4, arrolio.github.io#24,
   eikogram-pdf#52, eikogram-pdf-ruby#215, fontist#706, fontisan-rs#81,

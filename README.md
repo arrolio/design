@@ -34,6 +34,7 @@ Content ──▶ LayoutSpec ──▶ Paged Stream Model ──▶ Page Present
 | 14 | [14-magazine-academic-article-layouts.md](14-magazine-academic-article-layouts.md) | Publication | magazine/academic article layouts (OIML Bulletin) + configurable hierarchy |
 | 15 | [15-wave2-stack-architecture.md](15-wave2-stack-architecture.md) | Wave 2 | stack ownership (RACI), dependency direction, MSRV 1.95, omnizip/moxml-only rules, Java FOP/Saxon migration |
 | 16 | [16-wave2-stream-frame-extensions.md](16-wave2-stream-frame-extensions.md) | Wave 2 | FlowEvent/PageEvent/PdfSink protocol, frame/story model, IDML mapping, vertical/CJK matrix, fox/pdf/axf extensions |
+| 17 | [17-competitive-audit-designcraft.md](17-competitive-audit-designcraft.md) | Audit | DesignCraft competitive audit, SOTA verdict, wave-2 gap plan and claim qualification |
 
 ## The one rule
 
