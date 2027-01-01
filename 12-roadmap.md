@@ -72,7 +72,7 @@ Every unsupported construct = typed diagnostic. No double in specs. All changes
 via PR; never commit/push main or tags; versions are the owner's call;
 no AI attribution; never `git add -A`.
 
-## M7 — SOTA 2027 bar (shipped in Ruby 0.1.39 wave)
+## M7 — 2027 bar (shipped in Ruby 0.1.39 wave)
 
 - [x] Provenance / C2PA-style content credentials: signed deterministic
       manifest (`arrolio-provenance.json`, `/AF` relationship), OpenSSL
@@ -103,6 +103,6 @@ no AI attribution; never `git add -A`.
 - [x] Sibling alignment: arrolio-rs #179, arrolio-py #17, arrolio-ts #15,
       loom #2, design #49, docs #1, arrolio.github.io #20.
 
-Gate: all 16 tracked SOTA 2027 issues closed; Ruby patch release shipped;
+Gate: all 16 tracked 2027 issues closed; Ruby patch release shipped;
 parity never below 91.91% raw and 100% reference-valid; conformance gate
 green; benchmark within budget and byte-deterministic.

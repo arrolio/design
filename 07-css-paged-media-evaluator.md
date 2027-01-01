@@ -64,7 +64,7 @@ equivalent LayoutSpec; coverage matrix vs Vivliostyle's feature list; no silent
 fallback.
 
 
-## SOTA 2027 — full evaluator acceptance
+## 2027 — full evaluator acceptance
 
 Cascade/computed values (specificity/order/`!important`, inheritance,
 global keywords, custom properties `--*`/`var()`, `calc()`, hex/rgb/hsl/named

@@ -37,7 +37,7 @@ Written by `claricle-pdf` from the PPS + PSM:
 - Every diagnostic has a stable code; no silent loss.
 
 
-## SOTA 2027 — provenance / content credentials
+## 2027 — provenance / content credentials
 
 Rendered PDFs can carry an opt-in deterministic C2PA-style content credential
 manifest (`arrolio-provenance.json`, associated file `/AF` relationship

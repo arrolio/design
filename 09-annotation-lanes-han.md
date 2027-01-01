@@ -77,7 +77,7 @@ PlacedAnnotation { annotation, kind, layer, anchor, lane, rect }   # PSM (03)
   in both orientations; the layout.json shows lane geometry.
 
 
-## SOTA 2027 — CHAM JSON adapter and corpus
+## 2027 — CHAM JSON adapter and corpus
 
 `Frontend::Cham.parse_json` / `compile_json` adapt `arrolio.content` JSON into
 Content::Document with the complete target union (`char_range`, `marker`,

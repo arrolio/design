@@ -80,7 +80,7 @@ writers.
 4. The PDF writer never invents semantics; it lowers what the PPS gives.
 
 
-## SOTA 2027 — accessibility, conformance and contrast audit
+## 2027 — accessibility, conformance and contrast audit
 
 Structure tree containers: `Table`/`TR`/`TBody`/`THead`/`TFoot` with
 `TH`/`TD`, `Scope` and `Headers`; `L`/`LI`/`Lbl`; `Caption`, `Figure` with

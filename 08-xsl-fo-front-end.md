@@ -53,7 +53,7 @@ fo:root
   → 100% after parity work).
 
 
-## SOTA 2027 — XSL-FO 1.1 acceptance
+## 2027 — XSL-FO 1.1 acceptance
 
 Page-sequence masters (first/odd/even alternatives, repeatable references),
 `force-page-count`, `fox:start-on`; markers/`retrieve-marker`; running static
